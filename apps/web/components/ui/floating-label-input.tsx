@@ -104,6 +104,7 @@ export function FloatingLabelInput({
           id={inputId}
           type={resolvedType}
           disabled={disabled}
+          
           value={currentValue}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

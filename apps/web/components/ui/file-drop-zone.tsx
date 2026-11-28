@@ -38,6 +38,7 @@ export interface FileDropzoneProps {
   /** ms to wait on the success state before going back to idle. 0 keeps it. */
   resetAfter?: number;
   className?: string;
+  purpose?: string;
 }
 
 /* ---------- palette (folder illustration) ---------- */
@@ -192,6 +193,7 @@ export function FileDropzone({
   showSamples = true,
   resetAfter = 2500,
   className = "",
+  purpose
 }: FileDropzoneProps) {
   const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -318,10 +320,10 @@ export function FileDropzone({
 
   const [title, subtitle] = {
     idle: [
-      multiple ? "drop files to upload" : "drop a file to upload",
+      multiple && purpose === 'profile pic' ? "drop your profile pic to upload" : "drop a file to upload",
       "or click to browse",
     ],
-    dragging: [`drop ${plural(dragCount)}`, "let go to upload"],
+    dragging: [`drop ${purpose === 'profile pic' ? 'profile pic' : plural(dragCount)}`, "let go to upload"],
     rejected: [
       "unsupported file type",
       `only ${acceptLabel} allowed`,
@@ -376,7 +378,7 @@ export function FileDropzone({
         onDrop={onDrop}
         className={[
           "relative flex aspect-[3/2] w-full select-none flex-col items-center justify-center",
-          "rounded-2xl sm:rounded-[22px] border-[1.5px] bg-white shadow-sm dark:bg-zinc-900",
+          "rounded-2xl sm:rounded-4xl border-[1.5px] bg-white shadow-sm dark:bg-zinc-900",
           "outline-none transition-[border-color,box-shadow,transform] duration-200",
           "focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
           busy ? "cursor-default" : "cursor-pointer",

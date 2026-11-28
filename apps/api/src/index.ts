@@ -1,13 +1,12 @@
-import { Hono } from 'hono'
-import { cors } from 'hono/cors';
-import { createAuth } from './lib/auth';
-import { requireAuth } from './middleware/auth';
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { createAuth } from "./lib/auth";
 
-const app = new Hono()
+type AppEnv = {
+  Bindings: CloudflareBindings;
+};
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+const app = new Hono<AppEnv>();
 
 app.use(
   "/api/auth/*",
@@ -19,4 +18,12 @@ app.use(
   }),
 );
 
-export default app
+app.all("/api/auth/*", (c) => {
+  return createAuth(c.env).handler(c.req.raw);
+});
+
+app.get("/", (c) => {
+  return c.text("Hello Hono!");
+});
+
+export default app;

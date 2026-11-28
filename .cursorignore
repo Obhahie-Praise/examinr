@@ -1,0 +1,93 @@
+# ==========================================
+# Turborepo & Monorepo Caches (Recursive)
+# ==========================================
+**/.turbo/
+**/.cache/
+**/.parcel-cache/
+**/.eslintcache
+**/tsconfig.tsbuildinfo
+**/*.tsbuildinfo
+
+# ==========================================
+# Dependencies & Package Managers
+# ==========================================
+**/node_modules/
+.pnpm-store/
+.yarn/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+
+# ==========================================
+# Build Outputs Across All Apps & Packages
+# ==========================================
+**/dist/
+**/build/
+**/out/
+**/.next/
+**/.nuxt/
+**/.svelte-kit/
+**/.astro/
+**/.output/
+**/.vercel/
+**/.netlify/
+**/.expo/
+**/storybook-static/
+**/coverage/
+
+# ==========================================
+# Generated Code, Types & Schemas
+# ==========================================
+**/*.generated.*
+**/__generated__/
+**/generated/
+**/.prisma/
+**/prisma/migrations/
+**/.graphql/
+**/*.min.js
+**/*.min.css
+**/*.map
+
+# ==========================================
+# Testing, Logs & Local Databases
+# ==========================================
+**/playwright-report/
+**/test-results/
+**/.nyc_output/
+**/logs/
+**/*.log
+**/*.sql
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+
+# ==========================================
+# Media, Fonts & Binaries
+# ==========================================
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.webp
+**/*.ico
+**/*.svg
+**/*.mp4
+**/*.mp3
+**/*.woff
+**/*.woff2
+**/*.ttf
+**/*.pdf
+**/*.zip
+**/*.wasm
+
+# ==========================================
+# Git, IDE & Environment Files
+# ==========================================
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+**/.env
+**/.env.*

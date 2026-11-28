@@ -17,7 +17,7 @@ const AuthLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
           <p className="">back</p>
         </Link>
         <Link className='absolute top-1/2 left-1/2 -translate-1/2' href={"/"}> <ThemeImage lightsrc={"/examinr-lightmode.svg"} darksrc={"/examinr-logo.svg"} alt='examinr ai logo' height={0} width={150} loading='eager' /></Link>
-        <AnimatedThemeToggler className="p-2.5  hover:bg-neutral-100 dark:hover:bg-neutral-900 dark:text-neutral-900 transition-colors rounded-full dark:text-white" />
+        <AnimatedThemeToggler className="p-2.5  hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors rounded-full dark:text-white" />
       </nav>
       {children}
       <div className="absolute bottom-10 right-10">
