@@ -1,5 +1,4 @@
 "use client";
-import { FileDropZone } from "@/components/ui/file-drop-zone";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import {
   Select,
@@ -9,27 +8,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { getonboardingdata, saveonboardingdata } from "@/lib/onboarding";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTopLoader } from "nextjs-toploader";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const AcademicInformation = () => {
+  const [currentlevel, setcurrentlevel] = useState("");
   const [schoollocation, setschoollocation] = useState("");
   const [schoolname, setschoolname] = useState("");
+
   const router = useRouter();
-  const loader = useTopLoader()
+  const loader = useTopLoader();
 
   const levels = [
-    { label: "select your current level", value: null },
     { label: "jss 1", value: "jss_1" },
     { label: "jss 2", value: "jss_2" },
     { label: "jss 3", value: "jss_3" },
     { label: "ss 1", value: "ss_1" },
-    { label: "ss 3", value: "ss_2" },
+    { label: "ss 2", value: "ss_2" },
     { label: "ss 3", value: "ss_3" },
     { label: "not in school", value: "not_in_school" },
   ];
+
+  useEffect(() => {
+    const current = getonboardingdata();
+
+    setcurrentlevel(current.academicinformation?.currentlevel ?? "");
+    setschoolname(current.academicinformation?.schoolname ?? "");
+    setschoollocation(current.academicinformation?.schoollocation ?? "");
+  }, []);
 
   return (
     <div className="flex items-center justify-center min-h-full pt-20 pb-10">
@@ -40,14 +49,36 @@ const AcademicInformation = () => {
 
         <form
           className="flex flex-col gap-5 w-md"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            if (!currentlevel) return;
+
+            const current = getonboardingdata();
+
+            saveonboardingdata({
+              ...current,
+              academicinformation: {
+                currentlevel,
+                schoolname,
+                schoollocation,
+              },
+            });
+
+            loader.start();
+            router.push("/examination-goals");
+          }}
         >
-          <Select items={levels}>
+          <Select
+            items={levels}
+            value={currentlevel}
+            onValueChange={setcurrentlevel}
+          >
             <SelectTrigger
-              aria-label="current class Level"
+              aria-label="current class level"
               className={"min-w-full py-3"}
             >
-              <SelectValue />
+              <SelectValue placeholder="select your current level" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
@@ -61,6 +92,7 @@ const AcademicInformation = () => {
               </SelectGroup>
             </SelectContent>
           </Select>
+
           <FloatingLabelInput
             label="school name"
             defaultValue=""
@@ -73,6 +105,7 @@ const AcademicInformation = () => {
             className=""
             helperText=""
           />
+
           <FloatingLabelInput
             label="school location"
             defaultValue=""
@@ -87,17 +120,20 @@ const AcademicInformation = () => {
           />
 
           <button
-            onClick={() => {loader.start(); router.push("/examination-goals")}}
-            className={`cursor-pointer  flex items-center justify-center gap-3  text-lg font-medium py-3 rounded-full bg-blue-500 hover:bg-blue-600 shadow-xl transition-all text-white w-full`}
+            className={`cursor-pointer flex items-center justify-center gap-3 text-lg font-medium py-3 rounded-full bg-blue-500 hover:bg-blue-600 shadow-xl transition-all text-white w-full`}
             type="submit"
           >
             <p className="">next</p>
             <ArrowRight size={20} />
           </button>
+
           <button
-            onClick={() => {loader.start(); router.push("/personal-information")}}
-            className={`cursor-pointer flex items-center justify-center gap-3  text-lg font-medium py-3 rounded-full border border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700 transition-all text-neutral-400 hover:text-black dark:hover:text-white w-full`}
-            type="submit"
+            onClick={() => {
+              loader.start();
+              router.push("/personal-information");
+            }}
+            className={`cursor-pointer flex items-center justify-center gap-3 text-lg font-medium py-3 rounded-full border border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700 transition-all text-neutral-400 hover:text-black dark:hover:text-white w-full`}
+            type="button"
           >
             <ArrowLeft size={20} />
             <p className="">prev</p>

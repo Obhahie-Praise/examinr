@@ -320,7 +320,7 @@ export function FileDropzone({
 
   const [title, subtitle] = {
     idle: [
-      multiple && purpose === 'profile pic' ? "drop your profile pic to upload" : "drop a file to upload",
+      multiple && purpose === 'profile pic' ? "drop your profile pic to upload" : purpose ==='profile pic' ? 'drop your profile pic to upload (optional)' : "drop a file to upload",
       "or click to browse",
     ],
     dragging: [`drop ${purpose === 'profile pic' ? 'profile pic' : plural(dragCount)}`, "let go to upload"],

@@ -1,101 +1,135 @@
 
 "use client";
-import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { getonboardingdata, saveonboardingdata } from "@/lib/onboarding";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTopLoader } from "nextjs-toploader";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const Subjects = () => {
   const [selectedsubjects, setselectedsubjects] = useState<string[]>([]);
+  const [isjunior, setisjunior] = useState<boolean | null>(null);
   const loader = useTopLoader();
   const router = useRouter();
 
-  const subjects = [
-    // junior and senior core subjects
-    "english language",
+  const juniorsubjects = [
+    "english studies",
     "mathematics",
-    "civic education",
-    "basic science",
-    "basic technology",
-    "social studies",
+    "nigerian languages (hausa, igbo, or yoruba)",
+    "intermediate science",
     "physical and health education",
     "digital technologies",
-    "business studies",
+    "christian religious studies",
+    "islamic studies",
+    "nigerian history",
+    "social and citizenship studies",
     "cultural and creative arts",
-    "history",
-    "security education",
+    "solar photovoltaic installation and maintenance",
+    "fashion design and garment making",
+    "livestock farming",
+    "beauty and cosmetology",
+    "computer hardware and gsm repairs",
+    "horticulture and crop production",
+    "french",
+    "arabic",
+  ];
+
+  const seniorsubjects = [
+    // core and compulsory subjects
+    "english language",
+    "general mathematics",
+    "citizenship and heritage studies",
+    "digital technologies",
 
     // sciences
     "biology",
     "chemistry",
     "physics",
+    "agriculture",
     "further mathematics",
-    "agricultural science",
-    "computer studies",
-    "data processing",
+    "physical education",
     "health education",
-
-    // commercial subjects
-    "economics",
-    "commerce",
-    "financial accounting",
-    "marketing",
-    "insurance",
-    "office practice",
-    "store management",
-
-    // humanities and languages
-    "government",
-    "geography",
-    "literature in english",
-    "christian religious studies",
-    "islamic religious studies",
-    "french",
-    "nigerian languages",
-    "arabic",
-
-    // vocational and technical subjects
-    "technical drawing",
-    "auto mechanics",
-    "basic electricity",
-    "electronics",
-    "building construction",
-    "metalwork",
-    "woodwork",
-    "home economics",
     "food and nutrition",
-    "home management",
-    "clothing and textiles",
-    "animal husbandry",
-    "fisheries",
-    "entrepreneurship",
-    "catering craft",
+    "geography",
+    "technical drawing",
+
+    // humanities
+    "nigerian history",
+    "government",
+    "christian religious studies",
+    "islamic studies",
+    "nigerian languages (hausa, igbo, or yoruba)",
+    "french",
+    "arabic",
     "visual arts",
     "music",
-    "photography",
-    "dyeing and bleaching",
-    "printing craft",
+    "english literature",
+    "home management",
+    "catering craft",
+
+    // business
+    "accounting",
+    "commerce",
+    "marketing",
+    "economics",
+
+    // trade subjects
+    "solar photovoltaic installation and maintenance",
+    "fashion design and garment making",
+    "livestock farming",
+    "beauty and cosmetology",
+    "computer hardware and gsm repairs",
+    "horticulture and crop production",
   ];
+
+  const subjects = isjunior === null
+    ? []
+    : isjunior
+      ? juniorsubjects
+      : seniorsubjects;
+
+  useEffect(() => {
+    const current = getonboardingdata();
+    const currentlevel = current.academicinformation?.currentlevel ?? "";
+
+    const junior = ["jss_1", "jss_2", "jss_3"].includes(currentlevel);
+
+    setisjunior(junior);
+
+    const savedsubjects = current.subjects?.selectedsubjects ?? [];
+    const allowedsubjects = junior ? juniorsubjects : seniorsubjects;
+
+    setselectedsubjects(
+      savedsubjects.filter((subject: string) =>
+        allowedsubjects.includes(subject)
+      )
+    );
+  }, []);
 
   return (
     <div className="flex items-center justify-center min-h-full pt-20 pb-10">
       <div className="">
         <h1 className="text-center font-semibold text-3xl pb-12">
-          examination goals
+          subjects
         </h1>
 
         <form
           className="flex flex-col gap-5 w-md"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={(e) => {
+            e.preventDefault();
+
+            const current = getonboardingdata();
+
+            saveonboardingdata({
+              ...current,
+              subjects: {
+                selectedsubjects,
+              },
+            });
+
+            loader.start();
+            router.push("/home");
+          }}
         >
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
@@ -132,19 +166,16 @@ const Subjects = () => {
           </div>
 
           <button
-            onClick={() => {
-              loader.start();
-              router.push("/academic-information");
-            }}
             className={`cursor-pointer flex items-center justify-center gap-3 text-lg font-medium py-3 rounded-full bg-blue-500 hover:bg-blue-600 shadow-xl transition-all text-white w-full`}
             type="submit"
+            disabled={isjunior === null}
           >
             <p className="">next</p>
             <ArrowRight size={20} />
           </button>
 
           <button
-            onClick={() => router.push("/academic-information")}
+            onClick={() => router.push("/examination-goals")}
             className={`cursor-pointer flex items-center justify-center gap-3 text-lg font-medium py-3 rounded-full border border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700 transition-all text-neutral-400 hover:text-black dark:hover:text-white w-full`}
             type="button"
           >
