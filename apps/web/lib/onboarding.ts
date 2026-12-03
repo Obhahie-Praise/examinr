@@ -1,6 +1,6 @@
 const STORAGE_KEY = "examinr:onboarding";
 
-interface OnboardingData {
+export interface OnboardingData {
   personalinformation?: {
     fullname: string;
     preferedname: string;
@@ -10,6 +10,19 @@ interface OnboardingData {
     currentlevel: string;
     schoolname: string;
     schoollocation: string;
+  };
+  examinationgoals?: {
+    intendedmajor: string;
+    intendedinstitution: string;
+    targetscore: string;
+    targetyear: string;
+    waec: boolean;
+    jamb: boolean;
+    neco: boolean;
+    bece: boolean;
+  };
+  subjects?: {
+    selectedsubjects: string[];
   };
   [key: string]: unknown;
 }
@@ -29,4 +42,10 @@ export const saveonboardingdata = (data: OnboardingData) => {
   if (typeof window === "undefined") return;
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+};
+
+export const clearonboardingdata = () => {
+  if (typeof window === "undefined") return;
+
+  localStorage.removeItem(STORAGE_KEY);
 };

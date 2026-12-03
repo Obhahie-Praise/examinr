@@ -12,6 +12,8 @@ const PersonalInformation = () => {
   const [fullname, setfullname] = useState("");
   const [preferedname, setpreferedname] = useState("");
   const [profilepicurl, setprofilepicurl] = useState("");
+  const [error, seterror] = useState("");
+  const [hydrated, sethydrated] = useState(false);
 
   const router = useRouter();
   const loader = useTopLoader();
@@ -22,7 +24,21 @@ const PersonalInformation = () => {
     setfullname(current.personalinformation?.fullname ?? "");
     setpreferedname(current.personalinformation?.preferedname ?? "");
     setprofilepicurl(current.personalinformation?.profilepicurl ?? "");
+    sethydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const current = getonboardingdata();
+    saveonboardingdata({
+      ...current,
+      personalinformation: {
+        fullname,
+        preferedname,
+        profilepicurl,
+      },
+    });
+  }, [fullname, preferedname, profilepicurl, hydrated]);
 
   return (
     <div className="flex items-center justify-center min-h-full pt-20">
@@ -31,20 +47,35 @@ const PersonalInformation = () => {
           personal information
         </h1>
 
+        {error && (
+          <p className="text-center text-sm text-rose-500 -mt-8 pb-6">
+            {error}
+          </p>
+        )}
+
         <form
           className="flex flex-col gap-5 w-md"
           onSubmit={(e) => {
             e.preventDefault();
+            seterror("");
 
-            if (!fullname.trim()) return;
+            if (!fullname.trim()) {
+              seterror("please enter your full name.");
+              return;
+            }
+
+            if (!preferedname.trim()) {
+              seterror("please enter your preferred name.");
+              return;
+            }
 
             const current = getonboardingdata();
 
             saveonboardingdata({
               ...current,
               personalinformation: {
-                fullname,
-                preferedname,
+                fullname: fullname.trim(),
+                preferedname: preferedname.trim(),
                 profilepicurl,
               },
             });
@@ -60,6 +91,7 @@ const PersonalInformation = () => {
             value={fullname}
             onChange={(e) => {
               setfullname(e);
+              if (error) seterror("");
             }}
             clearable={false}
             className=""
@@ -73,6 +105,7 @@ const PersonalInformation = () => {
             value={preferedname}
             onChange={(e) => {
               setpreferedname(e);
+              if (error) seterror("");
             }}
             clearable={false}
             className=""
@@ -91,15 +124,6 @@ const PersonalInformation = () => {
                   type="button"
                   onClick={() => {
                     setprofilepicurl("");
-                    const current = getonboardingdata();
-                    saveonboardingdata({
-                      ...current,
-                      personalinformation: {
-                        fullname,
-                        preferedname,
-                        profilepicurl: "",
-                      },
-                    });
                   }}
                   className="cursor-pointer rounded-full bg-white px-5 py-2 text-sm font-medium text-zinc-900 shadow-md transition-transform hover:scale-105"
                 >
@@ -131,17 +155,6 @@ const PersonalInformation = () => {
 
                 const uploadedUrl = uploadedFile.ufsUrl ?? uploadedFile.url;
                 setprofilepicurl(uploadedUrl);
-
-                const current = getonboardingdata();
-
-                saveonboardingdata({
-                  ...current,
-                  personalinformation: {
-                    fullname,
-                    preferedname,
-                    profilepicurl: uploadedUrl,
-                  },
-                });
               }}
             />
           )}

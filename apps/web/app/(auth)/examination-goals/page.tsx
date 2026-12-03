@@ -26,6 +26,8 @@ const ExaminationGoals = () => {
   const [jamb, setjamb] = useState(false);
 
   const [isjunior, setisjunior] = useState(false);
+  const [error, seterror] = useState("");
+  const [hydrated, sethydrated] = useState(false);
 
   const loader = useTopLoader();
   const router = useRouter();
@@ -55,17 +57,47 @@ const ExaminationGoals = () => {
       settargetscore(saved.targetscore ?? "");
       settargetyear(saved.targetyear ?? "");
 
-      setwaec(saved.waec ?? !junior);
-      setjamb(saved.jamb ?? !junior);
-      setneco(saved.neco ?? !junior);
-      setbece(saved.bece ?? junior);
+      setwaec(junior ? false : (saved.waec ?? true));
+      setjamb(junior ? false : (saved.jamb ?? true));
+      setneco(junior ? false : (saved.neco ?? true));
+      setbece(junior ? true : (saved.bece ?? false));
     } else {
       setwaec(!junior);
       setjamb(!junior);
       setneco(!junior);
       setbece(junior);
     }
+
+    sethydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const current = getonboardingdata();
+    saveonboardingdata({
+      ...current,
+      examinationgoals: {
+        intendedmajor,
+        intendedinstitution,
+        targetscore,
+        targetyear,
+        waec,
+        jamb,
+        neco,
+        bece,
+      },
+    });
+  }, [
+    intendedmajor,
+    intendedinstitution,
+    targetscore,
+    targetyear,
+    waec,
+    jamb,
+    neco,
+    bece,
+    hydrated,
+  ]);
 
   return (
     <div className="flex items-center justify-center min-h-full pt-20 pb-10">
@@ -74,19 +106,43 @@ const ExaminationGoals = () => {
           examination goals
         </h1>
 
+        {error && (
+          <p className="text-center text-sm text-rose-500 -mt-8 pb-6">
+            {error}
+          </p>
+        )}
+
         <form
           className="flex flex-col gap-5 w-md"
           onSubmit={(e) => {
             e.preventDefault();
+            seterror("");
+
+            const hasExam = isjunior ? bece : waec || jamb || neco;
+            if (!hasExam) {
+              seterror("please select at least one target exam.");
+              return;
+            }
+
+            if (!targetyear) {
+              seterror("please select your target exam year.");
+              return;
+            }
+
+            const trimmedScore = targetscore.trim();
+            if (!trimmedScore || !/^\d+$/.test(trimmedScore) || Number(trimmedScore) <= 0) {
+              seterror("please enter a valid numeric target exam score.");
+              return;
+            }
 
             const current = getonboardingdata();
 
             saveonboardingdata({
               ...current,
               examinationgoals: {
-                intendedmajor,
-                intendedinstitution,
-                targetscore,
+                intendedmajor: intendedmajor.trim(),
+                intendedinstitution: intendedinstitution.trim(),
+                targetscore: trimmedScore,
                 targetyear,
                 waec,
                 jamb,
@@ -123,7 +179,10 @@ const ExaminationGoals = () => {
                       ? "bg-blue-500 text-white hover:bg-blue-400"
                       : "text-black hover:bg-border/40"
                   }`}
-                  onClick={() => setwaec(!waec)}
+                  onClick={() => {
+                    setwaec(!waec);
+                    if (error) seterror("");
+                  }}
                 >
                   waec
                 </button>
@@ -135,7 +194,10 @@ const ExaminationGoals = () => {
                       ? "bg-blue-500 text-white hover:bg-blue-400"
                       : "text-black hover:bg-border/40"
                   }`}
-                  onClick={() => setjamb(!jamb)}
+                  onClick={() => {
+                    setjamb(!jamb);
+                    if (error) seterror("");
+                  }}
                 >
                   jamb/utme
                 </button>
@@ -147,7 +209,10 @@ const ExaminationGoals = () => {
                       ? "bg-blue-500 text-white hover:bg-blue-400"
                       : "text-black hover:bg-border/40"
                   }`}
-                  onClick={() => setneco(!neco)}
+                  onClick={() => {
+                    setneco(!neco);
+                    if (error) seterror("");
+                  }}
                 >
                   neco
                 </button>
@@ -158,7 +223,10 @@ const ExaminationGoals = () => {
           <Select
             items={examyear}
             value={targetyear}
-            onValueChange={settargetyear}
+            onValueChange={(value) => {
+              settargetyear(value ?? "");
+              if (error) seterror("");
+            }}
           >
             <SelectTrigger
               aria-label="target exam year"
@@ -186,6 +254,7 @@ const ExaminationGoals = () => {
             value={targetscore}
             onChange={(e) => {
               settargetscore(e);
+              if (error) seterror("");
             }}
             clearable={false}
             className=""

@@ -18,6 +18,8 @@ const AcademicInformation = () => {
   const [currentlevel, setcurrentlevel] = useState("");
   const [schoollocation, setschoollocation] = useState("");
   const [schoolname, setschoolname] = useState("");
+  const [error, seterror] = useState("");
+  const [hydrated, sethydrated] = useState(false);
 
   const router = useRouter();
   const loader = useTopLoader();
@@ -32,13 +34,29 @@ const AcademicInformation = () => {
     { label: "not in school", value: "not_in_school" },
   ];
 
+  const isnotinschool = currentlevel === "not_in_school";
+
   useEffect(() => {
     const current = getonboardingdata();
 
     setcurrentlevel(current.academicinformation?.currentlevel ?? "");
     setschoolname(current.academicinformation?.schoolname ?? "");
     setschoollocation(current.academicinformation?.schoollocation ?? "");
+    sethydrated(true);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const current = getonboardingdata();
+    saveonboardingdata({
+      ...current,
+      academicinformation: {
+        currentlevel,
+        schoolname: isnotinschool ? "" : schoolname,
+        schoollocation: isnotinschool ? "" : schoollocation,
+      },
+    });
+  }, [currentlevel, schoolname, schoollocation, isnotinschool, hydrated]);
 
   return (
     <div className="flex items-center justify-center min-h-full pt-20 pb-10">
@@ -47,12 +65,22 @@ const AcademicInformation = () => {
           academic information
         </h1>
 
+        {error && (
+          <p className="text-center text-sm text-rose-500 -mt-8 pb-6">
+            {error}
+          </p>
+        )}
+
         <form
           className="flex flex-col gap-5 w-md"
           onSubmit={(e) => {
             e.preventDefault();
+            seterror("");
 
-            if (!currentlevel) return;
+            if (!currentlevel) {
+              seterror("please select your current level.");
+              return;
+            }
 
             const current = getonboardingdata();
 
@@ -60,8 +88,8 @@ const AcademicInformation = () => {
               ...current,
               academicinformation: {
                 currentlevel,
-                schoolname,
-                schoollocation,
+                schoolname: isnotinschool ? "" : schoolname.trim(),
+                schoollocation: isnotinschool ? "" : schoollocation.trim(),
               },
             });
 
@@ -72,7 +100,10 @@ const AcademicInformation = () => {
           <Select
             items={levels}
             value={currentlevel}
-            onValueChange={setcurrentlevel}
+            onValueChange={(value) => {
+              setcurrentlevel(value ?? "");
+              if (error) seterror("");
+            }}
           >
             <SelectTrigger
               aria-label="current class level"
@@ -93,31 +124,35 @@ const AcademicInformation = () => {
             </SelectContent>
           </Select>
 
-          <FloatingLabelInput
-            label="school name"
-            defaultValue=""
-            type="text"
-            value={schoolname}
-            onChange={(e) => {
-              setschoolname(e);
-            }}
-            clearable={false}
-            className=""
-            helperText=""
-          />
+          {!isnotinschool && (
+            <>
+              <FloatingLabelInput
+                label="school name"
+                defaultValue=""
+                type="text"
+                value={schoolname}
+                onChange={(e) => {
+                  setschoolname(e);
+                }}
+                clearable={false}
+                className=""
+                helperText=""
+              />
 
-          <FloatingLabelInput
-            label="school location"
-            defaultValue=""
-            type="text"
-            value={schoollocation}
-            onChange={(e) => {
-              setschoollocation(e);
-            }}
-            clearable={false}
-            className=""
-            helperText=""
-          />
+              <FloatingLabelInput
+                label="school location"
+                defaultValue=""
+                type="text"
+                value={schoollocation}
+                onChange={(e) => {
+                  setschoollocation(e);
+                }}
+                clearable={false}
+                className=""
+                helperText=""
+              />
+            </>
+          )}
 
           <button
             className={`cursor-pointer flex items-center justify-center gap-3 text-lg font-medium py-3 rounded-full bg-blue-500 hover:bg-blue-600 shadow-xl transition-all text-white w-full`}
