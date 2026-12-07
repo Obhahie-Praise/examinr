@@ -52,3 +52,34 @@ export async function getServerSession(
   return data;
 }
 
+export async function getonboardingstatus(
+  requestheaders?: Headers
+): Promise<boolean> {
+  const apiurl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiurl) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured");
+  }
+
+  const incomingheaders = requestheaders ?? (await headers());
+  const cookie = incomingheaders.get("cookie");
+
+  if (!cookie) {
+    return false;
+  }
+
+  const res = await fetch(`${apiurl}/api/onboarding/status`, {
+    method: "GET",
+    headers: {
+      cookie,
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    return false;
+  }
+
+  const data = (await res.json()) as { completed?: boolean } | null;
+  return Boolean(data?.completed);
+}
+

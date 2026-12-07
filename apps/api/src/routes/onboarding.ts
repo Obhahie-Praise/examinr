@@ -33,8 +33,33 @@ function toStringArray(value: unknown): string[] {
 
 const onboardingRoute = new Hono<OnboardingEnv>();
 
+onboardingRoute.get("/status", requireAuth, async (c) => {
+  const authuser = c.get("user");
+  const db = drizzle(c.env.examinr, { schema });
+
+  const existing = await db
+    .select({ id: studentProfiles.id })
+    .from(studentProfiles)
+    .where(eq(studentProfiles.userId, authuser.id))
+    .get();
+
+  return c.json({ completed: Boolean(existing) });
+});
+
 onboardingRoute.post("/", requireAuth, async (c) => {
   const authUser = c.get("user");
+  const db = drizzle(c.env.examinr, { schema });
+
+  const existing = await db
+    .select({ id: studentProfiles.id })
+    .from(studentProfiles)
+    .where(eq(studentProfiles.userId, authUser.id))
+    .get();
+
+  if (existing) {
+    return c.json({ message: "onboarding already completed" }, 409);
+  }
+
   const body = await c.req.json().catch(() => null);
 
   if (!body || typeof body !== "object") {
@@ -101,8 +126,6 @@ onboardingRoute.post("/", requireAuth, async (c) => {
     return c.json({ message: "At least one subject is required" }, 400);
   }
 
-  const db = drizzle(c.env.examinr, { schema });
-
   await db
     .update(user)
     .set({
@@ -130,22 +153,6 @@ onboardingRoute.post("/", requireAuth, async (c) => {
       subjects,
       createdAt: now,
       updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: studentProfiles.userId,
-      set: {
-        preferredName,
-        currentLevel,
-        schoolName,
-        schoolLocation,
-        intendedMajor,
-        intendedInstitution,
-        targetScore: rawScore,
-        targetYear: rawYear,
-        exams,
-        subjects,
-        updatedAt: now,
-      },
     })
     .returning();
 

@@ -1,34 +1,56 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
-import Link from "next/link";
-import { Google_Sans, Google_Sans_Code, Figtree } from "next/font/google";
+import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 
-const figtree = Figtree({subsets:['latin'],variable:'--font-sans'});
-
-const googleSans = Google_Sans({
+const googleSans = localFont({
+  src: [
+    {
+      path: "../public/fonts/google_sans/GoogleSans-Regular.ttf",
+      weight: "400",
+    },
+    {
+      path: "../public/fonts/google_sans/GoogleSans-Medium.ttf",
+      weight: "500",
+    },
+    {
+      path: "../public/fonts/google_sans/GoogleSans-SemiBold.ttf",
+      weight: "600",
+    },
+    {
+      path: "../public/fonts/google_sans/GoogleSans-Bold.ttf",
+      weight: "700",
+    },
+  ],
   variable: "--font-google-sans",
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-})
+  display: "swap",
+});
 
-const googleSansCode = Google_Sans_Code({
+const googleSansCode = localFont({
+  src: [
+    {
+      path: "../public/fonts/google_sans_code/GoogleSansCode-Regular.ttf",
+      weight: "400",
+    },
+    {
+      path: "../public/fonts/google_sans_code/GoogleSansCode-Bold.ttf",
+      weight: "700",
+    },
+  ],
   variable: "--font-google-sans-code",
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-})
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "examinr ai",
   description: "prepare for every exam completely for freee",
   icons: {
-    icon: "/favicon.svg"
+    icon: "/favicon.svg",
   },
   openGraph: {
     type: "website",
-    siteName: "openrep",
+    siteName: "examinr",
     locale: "en_US",
     url: "/",
   },
@@ -40,9 +62,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", figtree.variable)}>
-      <body className={`${googleSans.variable} ${googleSansCode.variable} bg-neutral-50 dark:bg-neutral-950 lowercase tracking-tight`}>
-      <NextTopLoader
+    <html lang="en" className={cn("font-sans")}>
+      <body
+        className={`${googleSans.variable} ${googleSansCode.variable} bg-neutral-50 dark:bg-neutral-950 lowercase tracking-tight`}
+      >
+        <NextTopLoader
           color="#3b82f6"
           height={2}
           showSpinner={false}

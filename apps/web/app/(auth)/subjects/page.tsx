@@ -309,8 +309,7 @@ const Subjects = () => {
             type="submit"
             disabled={availablesubjects === null || submitting}
           >
-            <p className="">{submitting ? "saving..." : "next"}</p>
-            <ArrowRight size={20} />
+            <p className="">{submitting ? "saving..." : "submit"}</p>
           </button>
 
           <button
