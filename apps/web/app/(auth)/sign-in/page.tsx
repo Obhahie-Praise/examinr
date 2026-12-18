@@ -16,7 +16,6 @@ const AuthSignUpPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const router = useRouter();
 
   const socialauth = async () => {
     setLoading(true);
@@ -25,7 +24,7 @@ const AuthSignUpPage = () => {
     try {
       const {error} = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: "/home"
+      callbackURL: "/dashboard"
     })
 
     if (error) {
@@ -48,7 +47,7 @@ const AuthSignUpPage = () => {
       const { data, error } = await authClient.signIn.email({
         email,
         password,
-        callbackURL: "/home"
+        callbackURL: "/dashboard"
       });
 
       if (error) {

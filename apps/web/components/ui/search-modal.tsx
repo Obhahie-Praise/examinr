@@ -43,7 +43,7 @@ export const SearchModal = ({ open, onclose }: SearchModalProps) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
       <div
         ref={modalref}
-        className="w-full max-w-md rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-3 shadow-2xl"
+        className="w-full max-w-md rounded-full border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900 p-3 shadow-2xl"
       >
         <div className="flex items-center gap-3 px-2 py-1">
           <Search size={18} className="text-neutral-500 shrink-0" />

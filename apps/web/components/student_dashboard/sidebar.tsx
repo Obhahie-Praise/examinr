@@ -189,7 +189,7 @@ const StudentSidebar = () => {
           </button>
         )}
 
-        <div className={`py-4 ${iscollasped ? "flex flex-col items-center gap-1" : ""}`}>
+        <div className={`py-4 space-y-1 ${iscollasped ? "flex flex-col items-center gap-1" : ""}`}>
           {navitems.map((link) => {
             const iscurrent = pathname == link.href;
             return (
@@ -197,7 +197,7 @@ const StudentSidebar = () => {
                 key={link.label}
                 href={link.href}
                 title={iscollasped ? link.label : undefined}
-                className={`flex items-center font-medium rounded-full ${iscollasped ? "justify-center w-10 h-10 p-0" : "gap-3 px-3 py-2"} ${iscurrent ? "bg-blue-500 text-white hover:bg-blue-500/80 transition-all" : "hover:bg-neutral-400/10 text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-600/10"} `}
+                className={`flex items-center font-medium rounded-full transition-all ${iscollasped ? "justify-center w-10 h-10 p-0" : "gap-3 px-3 py-2"} ${iscurrent ? "bg-blue-500 text-white hover:bg-blue-500/80 transition-all" : "hover:bg-neutral-400/10 text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:bg-neutral-600/10"} `}
               >
                 <link.icon size={17} strokeWidth={2} />
                 {!iscollasped && <p className={`text-sm`}>{link.label}</p>}
@@ -243,7 +243,7 @@ const StudentSidebar = () => {
             onClick={() => setisprofileopen((prev) => !prev)}
             className={`flex items-center rounded-full hover:bg-neutral-400/20  dark:hover:bg-neutral-600/10 transition-colors cursor-pointer ${iscollasped ? "justify-center p-1.5" : "justify-between w-full pl-2 pr-3 py-2"}`}
           >
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
               <div className="">
                 {user?.image ? (
                   <Image
