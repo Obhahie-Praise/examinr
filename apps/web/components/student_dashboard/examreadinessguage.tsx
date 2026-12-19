@@ -16,9 +16,11 @@ const ExamReadinessGuage = () => {
           value={80}
           inactiveFillOpacity={0.4}
           activeFill="oklch(62.3% 0.214 259.815)"
+          width={300}
+          height={300}
         />
       </div>
-      <div className="flex items-center gap-3 text-sm">
+      {/* <div className="flex items-center gap-3 text-sm">
         <Link href={"/practice"} className="flex w-fit items-center gap-3 px-6 py-3 rounded-full bg-neutral-200 font-medium ">
           see details{" "}
           <Info size={16} strokeWidth={2.0} />
@@ -27,7 +29,7 @@ const ExamReadinessGuage = () => {
           answer past questions to boost!{" "}
           <ArrowRight size={16} strokeWidth={2.0} />
         </Link>
-      </div>
+      </div> */}
     </div>
   );
 };

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Plus, RefreshCw, X } from "lucide-react";
 
 /**
  * FolderDropzone — a file upload card built around an illustrated folder.
@@ -39,6 +40,12 @@ export interface FileDropzoneProps {
   resetAfter?: number;
   className?: string;
   purpose?: string;
+  /** Uploaded file URLs to preview inside the component */
+  value?: string[];
+  /** Called when removing a specific uploaded file from preview */
+  onRemove?: (url: string, index: number) => void;
+  /** Called when replacing a specific uploaded file (or clearing in single mode) */
+  onReplace?: (index: number, files: File[]) => Promise<void>;
 }
 
 /* ---------- palette (folder illustration) ---------- */
@@ -116,7 +123,7 @@ function dragItemsMatchAccept(
   if (!parsed.mimeTypes.length && !parsed.wildcards.length) return true;
 
   for (let i = 0; i < items.length; i++) {
-    const t = items[i].type.toLowerCase();
+    const t = items[i]?.type.toLowerCase() ?? "";
     if (!t) continue; // type unknown during drag — don't reject
     if (parsed.mimeTypes.includes(t)) return true;
     if (parsed.wildcards.some((w) => t.startsWith(w))) return true;
@@ -193,10 +200,15 @@ export function FileDropzone({
   showSamples = true,
   resetAfter = 2500,
   className = "",
-  purpose
+  purpose,
+  value = [],
+  onRemove,
+  onReplace,
 }: FileDropzoneProps) {
   const reduceMotion = useReducedMotion();
   const inputRef = useRef<HTMLInputElement>(null);
+  const replaceInputRef = useRef<HTMLInputElement>(null);
+  const replaceIndexRef = useRef<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dragDepth = useRef(0);
@@ -320,10 +332,16 @@ export function FileDropzone({
 
   const [title, subtitle] = {
     idle: [
-      multiple && purpose === 'profile pic' ? "drop your profile pic to upload" : purpose ==='profile pic' ? 'drop your profile pic to upload (optional)' : "drop a file to upload",
+      purpose === "profile pic"
+        ? multiple
+          ? "drop your profile pic to upload"
+          : "drop your profile pic to upload (optional)"
+        : purpose
+          ? `drop ${purpose} to upload`
+          : "drop a file to upload",
       "or click to browse",
     ],
-    dragging: [`drop ${purpose === 'profile pic' ? 'profile pic' : plural(dragCount)}`, "let go to upload"],
+    dragging: [`drop ${purpose ? purpose : plural(dragCount)}`, "let go to upload"],
     rejected: [
       "unsupported file type",
       `only ${acceptLabel} allowed`,
@@ -363,28 +381,64 @@ export function FileDropzone({
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 260, damping: 24 };
 
+  const hasPreviews = value.length > 0;
+  const showSinglePreview = hasPreviews && !multiple && !busy;
+  const showDropzone = !hasPreviews || busy;
+
   return (
     <div className={`flex w-full max-w-xs sm:max-w-sm flex-col items-center gap-3 sm:gap-4 ${className}`}>
-      <div
-        role="button"
-        tabIndex={0}
-        aria-disabled={busy}
-        aria-label="Upload files. Drop files here or press Enter to browse."
-        onClick={browse}
-        onKeyDown={onKeyDown}
-        onDragEnter={onDragEnter}
-        onDragOver={onDragOver}
-        onDragLeave={onDragLeave}
-        onDrop={onDrop}
-        className={[
-          "relative flex aspect-[3/2] w-full select-none flex-col items-center justify-center",
-          "rounded-2xl sm:rounded-4xl border-[1.5px] bg-white shadow-sm dark:bg-zinc-900",
-          "outline-none transition-[border-color,box-shadow,transform] duration-200",
-          "focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
-          busy ? "cursor-default" : "cursor-pointer",
-          cardTone,
-        ].join(" ")}
-      >
+      {showSinglePreview && (
+        <div className="group relative aspect-[3/2] w-full overflow-hidden rounded-2xl sm:rounded-4xl border-[1.5px] border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm">
+          <img
+            src={value[0]}
+            alt="Uploaded preview"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/40 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+            <button
+              type="button"
+              onClick={() => {
+                replaceIndexRef.current = 0;
+                replaceInputRef.current?.click();
+              }}
+              className="cursor-pointer rounded-full bg-white px-5 py-2 text-sm font-medium text-zinc-900 shadow-md transition-transform hover:scale-105"
+            >
+              change
+            </button>
+            {onRemove && (
+              <button
+                type="button"
+                onClick={() => value[0] && onRemove(value[0], 0)}
+                className="cursor-pointer rounded-full bg-rose-500 px-4 py-2 text-sm font-medium text-white shadow-md transition-transform hover:scale-105"
+              >
+                remove
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showDropzone && (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-disabled={busy}
+          aria-label="Upload files. Drop files here or press Enter to browse."
+          onClick={browse}
+          onKeyDown={onKeyDown}
+          onDragEnter={onDragEnter}
+          onDragOver={onDragOver}
+          onDragLeave={onDragLeave}
+          onDrop={onDrop}
+          className={[
+            "relative flex aspect-[3/2] w-full select-none flex-col items-center justify-center",
+            "rounded-2xl sm:rounded-4xl border-[1.5px] bg-white shadow-sm dark:bg-zinc-900",
+            "outline-none transition-[border-color,box-shadow,transform] duration-200",
+            "focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2",
+            busy ? "cursor-default" : "cursor-pointer",
+            cardTone,
+          ].join(" ")}
+        >
         {/* progress traced around the border */}
         <svg
           className="pointer-events-none absolute inset-0 h-full w-full"
@@ -577,20 +631,93 @@ export function FileDropzone({
           </AnimatePresence>
         </div>
 
-        <input
-          ref={inputRef}
-          type="file"
-          className="hidden"
-          tabIndex={-1}
-          multiple={multiple}
-          accept={accept}
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => {
-            start(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
-      </div>
+        </div>
+      )}
+
+      <input
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        tabIndex={-1}
+        multiple={multiple}
+        accept={accept}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          start(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
+
+      {hasPreviews && multiple && (
+        <div className="grid w-full grid-cols-2 sm:grid-cols-3 gap-2.5">
+          {value.map((url, idx) => (
+            <div
+              key={`${url}-${idx}`}
+              className="group relative aspect-[3/2] overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+            >
+              <img
+                src={url}
+                alt={`Uploaded preview ${idx + 1}`}
+                className="h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100">
+                {onReplace && (
+                  <button
+                    type="button"
+                    aria-label="Change file"
+                    onClick={() => {
+                      replaceIndexRef.current = idx;
+                      replaceInputRef.current?.click();
+                    }}
+                    className="cursor-pointer rounded-full bg-white p-1.5 text-zinc-900 shadow transition-transform hover:scale-105"
+                  >
+                    <RefreshCw size={14} />
+                  </button>
+                )}
+                {onRemove && (
+                  <button
+                    type="button"
+                    aria-label="Remove file"
+                    onClick={() => onRemove(url, idx)}
+                    className="cursor-pointer rounded-full bg-rose-500 p-1.5 text-white shadow transition-transform hover:scale-105"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={browse}
+            className="flex aspect-[3/2] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-xs text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:hover:border-zinc-500 dark:hover:text-zinc-300 disabled:opacity-50"
+          >
+            <Plus size={16} />
+            <span>add more</span>
+          </button>
+        </div>
+      )}
+
+      <input
+        ref={replaceInputRef}
+        type="file"
+        className="hidden"
+        tabIndex={-1}
+        accept={accept}
+        onChange={async (e) => {
+          const files = Array.from(e.target.files ?? []);
+          e.target.value = "";
+          const idx = replaceIndexRef.current;
+          replaceIndexRef.current = null;
+          if (!files.length) return;
+          if (onReplace && idx !== null) {
+            await onReplace(idx, files);
+          } else {
+            await start(files);
+          }
+        }}
+      />
 
       {showSamples && (
         <button

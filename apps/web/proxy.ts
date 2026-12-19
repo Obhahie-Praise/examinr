@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession, getonboardingstatus } from "@/lib/auth-server";
 
 // add routes that require authentication and completed onboarding here
-const protected_routes = ["/dashboard", "/study"];
+const protected_routes = ["/dashboard", "/study", "/reportbug"];
 
 // onboarding pages (requires auth; blocked once onboarding is completed)
 const onboarding_routes = [

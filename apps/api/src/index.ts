@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createAuth } from "./lib/auth";
 import onboardingRoute from "./routes/onboarding";
+import bugReportsRoute from "./routes/bug-reports";
 
 type AppEnv = {
   Bindings: CloudflareBindings;
@@ -24,6 +25,7 @@ app.all("/api/auth/*", (c) => {
 });
 
 app.route("/api/onboarding", onboardingRoute);
+app.route("/api/bug-reports", bugReportsRoute);
 
 app.get("/", (c) => {
   return c.text("Hello Hono!");

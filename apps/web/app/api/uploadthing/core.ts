@@ -34,6 +34,32 @@ export const ourFileRouter = {
         url: file.ufsUrl,
       };
     }),
+  bugScreenshot: f({
+    image: {
+      maxFileSize: "4MB",
+      maxFileCount: 5,
+      minFileCount: 1,
+    },
+  })
+    .middleware(async ({ req }) => {
+      const session = await getServerSession(req.headers);
+
+      const userId = session?.user?.id;
+
+      if (!userId) {
+        throw new UploadThingError(
+          "you must be signed in to upload screenshots."
+        );
+      }
+
+      return { userId };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      return {
+        userId: metadata.userId,
+        url: file.ufsUrl,
+      };
+    }),
 } satisfies FileRouter;
 
 export type OurFileRouter = typeof ourFileRouter;
