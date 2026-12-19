@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Plus, RefreshCw, X } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
 
 /**
  * FolderDropzone — a file upload card built around an illustrated folder.
@@ -330,15 +330,23 @@ export function FileDropzone({
   const finishing = status === "uploading" && pct >= 1;
   const acceptLabel = humanAccept(accept);
 
+  const hasPreviews = value.length > 0;
+  const showSinglePreview = hasPreviews && !multiple && !busy;
+  const showDropzone = multiple || !hasPreviews || busy;
+
   const [title, subtitle] = {
     idle: [
-      purpose === "profile pic"
-        ? multiple
-          ? "drop your profile pic to upload"
-          : "drop your profile pic to upload (optional)"
-        : purpose
-          ? `drop ${purpose} to upload`
-          : "drop a file to upload",
+      multiple && hasPreviews
+        ? purpose
+          ? `drop more ${purpose} to add`
+          : "drop more files to add"
+        : purpose === "profile pic"
+          ? multiple
+            ? "drop your profile pic to upload"
+            : "drop your profile pic to upload (optional)"
+          : purpose
+            ? `drop ${purpose} to upload`
+            : "drop a file to upload",
       "or click to browse",
     ],
     dragging: [`drop ${purpose ? purpose : plural(dragCount)}`, "let go to upload"],
@@ -380,10 +388,6 @@ export function FileDropzone({
   const spring = reduceMotion
     ? { duration: 0 }
     : { type: "spring" as const, stiffness: 260, damping: 24 };
-
-  const hasPreviews = value.length > 0;
-  const showSinglePreview = hasPreviews && !multiple && !busy;
-  const showDropzone = !hasPreviews || busy;
 
   return (
     <div className={`flex w-full max-w-xs sm:max-w-sm flex-col items-center gap-3 sm:gap-4 ${className}`}>
@@ -687,15 +691,6 @@ export function FileDropzone({
               </div>
             </div>
           ))}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={browse}
-            className="flex aspect-[3/2] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-xs text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-700 dark:hover:border-zinc-500 dark:hover:text-zinc-300 disabled:opacity-50"
-          >
-            <Plus size={16} />
-            <span>add more</span>
-          </button>
         </div>
       )}
 
